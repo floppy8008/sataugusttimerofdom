@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAT Countdown Clock</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap');
+
+  :root {
+    --gold: #c8a84b;
+    --gold-light: #e8cc7a;
+    --gold-dark: #8a6f2e;
+    --cream: #f5eed8;
+    --dark: #1a1410;
+    --darker: #0e0b08;
+    --brown: #2e1f0e;
+    --shadow: rgba(0,0,0,0.8);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--darker);
+    font-family: 'Times New Roman', 'IM Fell English', serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    padding: 40px 20px;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(200,168,75,0.08) 0%, transparent 60%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 50px,
+        rgba(200,168,75,0.02) 50px,
+        rgba(200,168,75,0.02) 51px
+      );
+  }
+
+  h1 {
+    font-family: 'Times New Roman', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-align: center;
+    opacity: 0.85;
+    font-weight: normal;
+  }
+
+  /* ── CLOCK ── */
+  .clock-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .clock-label {
+    font-family: 'Times New Roman', serif;
+    font-size: 0.85rem;
+    color: var(--gold-dark);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+  }
+
+  .clock-outer {
+    position: relative;
+    width: 300px;
+    height: 300px;
+  }
+
+  .clock-face {
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #2e2212, #0e0b08 80%);
+    border: 6px solid var(--gold);
+    box-shadow:
+      0 0 0 2px var(--gold-dark),
+      0 0 40px rgba(200,168,75,0.3),
+      inset 0 0 60px rgba(0,0,0,0.6),
+      inset 0 0 20px rgba(200,168,75,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .clock-face::before {
+    content: '';
+    position: absolute;
+    top: 8px; left: 8px; right: 8px; bottom: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,168,75,0.2);
+  }
+
+  /* Roman numerals */
+  .numeral {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0; left: 0;
+    font-family: 'Times New Roman', serif;
+    font-size: 14px;
+    color: var(--gold);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 14px;
+    transform-origin: center center;
+    user-select: none;
+  }
+
+  /* Hour tick marks */
+  .tick {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: 0 0;
+    background: var(--gold);
+  }
+  .tick.major {
+    width: 2px;
+    height: 12px;
+    margin-left: -1px;
+    margin-top: -130px;
+    opacity: 0.8;
+  }
+  .tick.minor {
+    width: 1px;
+    height: 6px;
+    margin-left: -0.5px;
+    margin-top: -130px;
+    opacity: 0.3;
+  }
+
+  /* Hands */
+  .hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: 50% 100%;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .hour-hand {
+    width: 5px;
+    height: 80px;
+    margin-left: -2.5px;
+    background: linear-gradient(to top, var(--gold), var(--gold-light));
+    box-shadow: 0 0 6px rgba(200,168,75,0.4);
+  }
+
+  .minute-hand {
+    width: 3px;
+    height: 110px;
+    margin-left: -1.5px;
+    background: linear-gradient(to top, var(--gold), #fff9e0);
+    box-shadow: 0 0 4px rgba(255,255,255,0.3);
+  }
+
+  .second-hand {
+    width: 1.5px;
+    height: 120px;
+    margin-left: -0.75px;
+    background: #e05a2b;
+    box-shadow: 0 0 6px rgba(224,90,43,0.6);
+    transition: none;
+  }
+
+  .second-hand::after {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    left: -2px;
+    width: 5px;
+    height: 28px;
+    background: #e05a2b;
+    border-radius: 2px;
+  }
+
+  .center-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: radial-gradient(circle, #fff 30%, var(--gold) 100%);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    box-shadow: 0 0 8px rgba(200,168,75,0.6);
+  }
+
+  .time-digital {
+    font-family: 'Times New Roman', serif;
+    font-size: 1.3rem;
+    color: var(--gold-light);
+    letter-spacing: 0.15em;
+    opacity: 0.75;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 340px;
+  }
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dark), transparent);
+  }
+  .divider-ornament {
+    color: var(--gold);
+    font-size: 1.2rem;
+    opacity: 0.6;
+  }
+
+  /* ── COUNTDOWN ── */
+  .countdown-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .countdown-label {
+    font-family: 'Times New Roman', serif;
+    font-size: 0.85rem;
+    color: var(--gold-dark);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .countdown-label span {
+    display: block;
+    font-size: 1.05rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .countdown-grid {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .cd-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cd-box {
+    background: linear-gradient(135deg, #1e160a, #0e0b08);
+    border: 1px solid var(--gold-dark);
+    border-radius: 4px;
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      inset 0 1px 0 rgba(200,168,75,0.1),
+      0 4px 12px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cd-box::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgba(200,168,75,0.08);
+  }
+
+  .cd-number {
+    font-family: 'Times New Roman', serif;
+    font-size: 2rem;
+    color: var(--gold-light);
+    letter-spacing: 0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cd-name {
+    font-family: 'Times New Roman', serif;
+    font-size: 0.65rem;
+    color: var(--gold-dark);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+  }
+
+  .cd-sep {
+    font-family: 'Times New Roman', serif;
+    font-size: 2rem;
+    color: var(--gold-dark);
+    padding-bottom: 22px;
+    opacity: 0.5;
+  }
+
+  .sat-date {
+    font-family: 'Times New Roman', serif;
+    font-size: 0.8rem;
+    color: var(--gold-dark);
+    letter-spacing: 0.2em;
+    font-style: italic;
+    opacity: 0.7;
+    text-align: center;
+  }
+
+  /* ── SOUND TOGGLE ── */
+  .sound-toggle {
+    background: none;
+    border: 1px solid var(--gold-dark);
+    color: var(--gold-dark);
+    font-family: 'Times New Roman', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    padding: 6px 18px;
+    border-radius: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    margin-top: -10px;
+  }
+  .sound-toggle:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 10px rgba(200,168,75,0.2);
+  }
+  .sound-toggle.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(200,168,75,0.05);
+  }
+
+  /* Flash effect */
+  @keyframes flash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .chime-flash { animation: flash 0.5s ease 3; }
+</style>
+</head>
+<body>
+
+<h1>⏱ The Scholar's Clock ⏱</h1>
+
+<div class="clock-section">
+  <div class="clock-label">Tempus Fugit</div>
+  <div class="clock-outer">
+    <div class="clock-face" id="clockFace">
+      <!-- Ticks and numerals added by JS -->
+      <div class="hand hour-hand" id="hourHand"></div>
+      <div class="hand minute-hand" id="minuteHand"></div>
+      <div class="hand second-hand" id="secondHand"></div>
+      <div class="center-dot"></div>
+    </div>
+  </div>
+  <div class="time-digital" id="digitalTime">00:00:00</div>
+</div>
+
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-ornament">✦</div>
+  <div class="divider-line"></div>
+</div>
+
+<div class="countdown-section">
+  <div class="countdown-label">
+    Countdown to the
+    <span>August SAT 2026</span>
+  </div>
+
+  <div class="countdown-grid">
+    <div class="cd-unit">
+      <div class="cd-box"><span class="cd-number" id="cdDays">000</span></div>
+      <div class="cd-name">Days</div>
+    </div>
+    <div class="cd-sep">:</div>
+    <div class="cd-unit">
+      <div class="cd-box"><span class="cd-number" id="cdHours">00</span></div>
+      <div class="cd-name">Hours</div>
+    </div>
+    <div class="cd-sep">:</div>
+    <div class="cd-unit">
+      <div class="cd-box"><span class="cd-number" id="cdMins">00</span></div>
+      <div class="cd-name">Minutes</div>
+    </div>
+    <div class="cd-sep">:</div>
+    <div class="cd-unit">
+      <div class="cd-box"><span class="cd-number" id="cdSecs">00</span></div>
+      <div class="cd-name">Seconds</div>
+    </div>
+  </div>
+
+  <div class="sat-date">Saturday, 22 August 2026 · 8:00 AM</div>
+</div>
+
+<button class="sound-toggle active" id="soundBtn" onclick="toggleSound()">🔔 Sound On</button>
+
+<script>
+// ─── BUILD CLOCK FACE ────────────────────────────────────────────
+const face = document.getElementById('clockFace');
+const ROMAN = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+
+for (let i = 0; i < 60; i++) {
+  const tick = document.createElement('div');
+  tick.className = 'tick ' + (i % 5 === 0 ? 'major' : 'minor');
+  const angle = i * 6;
+  tick.style.transform = `rotate(${angle}deg) translateX(-50%)`;
+  face.appendChild(tick);
+}
+
+ROMAN.forEach((label, i) => {
+  const num = document.createElement('div');
+  num.className = 'numeral';
+  num.textContent = label;
+  num.style.transform = `rotate(${i * 30}deg)`;
+  // counter-rotate the text
+  num.style.setProperty('--rot', `${-i * 30}deg`);
+  num.innerHTML = `<span style="display:inline-block;transform:rotate(${-i * 30}deg)">${label}</span>`;
+  face.appendChild(num);
+});
+
+// ─── ANALOG AUDIO ENGINE ────────────────────────────────────────
+let audioCtx = null;
+let soundEnabled = true;
+let reverbBuffer = null;      // convolution reverb IR
+let masterReverb = null;      // ConvolverNode (shared)
+let reverbGain = null;        // wet gain
+let dryGain = null;           // dry gain
+let masterOut = null;         // final limiter / output
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    buildSignalChain();
+  }
+  return audioCtx;
+}
+
+// ── Signal chain: source → dry/wet split → reverb → limiter → out
+function buildSignalChain() {
+  const ctx = audioCtx;
+
+  // Master limiter (DynamicsCompressor acts as a soft limiter)
+  masterOut = ctx.createDynamicsCompressor();
+  masterOut.threshold.value = -6;
+  masterOut.knee.value = 6;
+  masterOut.ratio.value = 20;
+  masterOut.attack.value = 0.001;
+  masterOut.release.value = 0.1;
+  masterOut.connect(ctx.destination);
+
+  // Dry path
+  dryGain = ctx.createGain();
+  dryGain.gain.value = 0.72;
+  dryGain.connect(masterOut);
+
+  // Wet (reverb) path
+  reverbGain = ctx.createGain();
+  reverbGain.gain.value = 0.55;
+  reverbGain.connect(masterOut);
+
+  masterReverb = ctx.createConvolver();
+  masterReverb.connect(reverbGain);
+
+  // Build a synthetic reverb impulse response — large stone room / bell tower
+  buildReverbIR(ctx, 3.8, 1.6);
+}
+
+// Synthetic exponential-decay IR for a large resonant space
+function buildReverbIR(ctx, duration, decay) {
+  const rate = ctx.sampleRate;
+  const length = Math.floor(rate * duration);
+  const ir = ctx.createBuffer(2, length, rate);
+
+  for (let ch = 0; ch < 2; ch++) {
+    const data = ir.getChannelData(ch);
+    // Sparse early reflections (the "slap" off stone walls)
+    const reflections = [0.02, 0.035, 0.055, 0.08, 0.11, 0.14, 0.19, 0.25];
+    for (let i = 0; i < length; i++) {
+      let s = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+      // Boost early reflections slightly
+      reflections.forEach(t => {
+        const idx = Math.floor(t * rate);
+        if (Math.abs(i - idx) < 80) s += (Math.random() * 2 - 1) * 0.4 * Math.exp(-Math.abs(i - idx) / 30);
+      });
+      // Low-frequency warmth — suppress high frequencies by averaging
+      data[i] = s;
+    }
+    // Simple one-pole low-pass to warm the tail
+    let prev = 0;
+    for (let i = 0; i < length; i++) {
+      data[i] = prev = prev * 0.15 + data[i] * 0.85;
+    }
+  }
+  masterReverb.buffer = ir;
+  reverbBuffer = ir;
+}
+
+// ── Route a source node through the shared reverb
+function routeToReverb(sourceNode) {
+  sourceNode.connect(dryGain);
+  sourceNode.connect(masterReverb);
+}
+
+// ── Play a raw oscillator tone with analog warmth
+// Returns the gain node so caller can chain if needed
+function playAnalogTone(freq, duration, type, gainVal, delayS, detuneHz=0) {
+  const ctx = getAudioCtx();
+  const t0 = ctx.currentTime + delayS;
+
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq + detuneHz, t0);
+
+  // Tiny LFO wobble — analog oscillators drift slightly
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = 0.8 + Math.random() * 0.6;
+  const lfoGain = ctx.createGain();
+  lfoGain.gain.value = freq * 0.003;   // 0.3% pitch wobble
+  lfo.connect(lfoGain);
+  lfoGain.connect(osc.frequency);
+  lfo.start(t0);
+  lfo.stop(t0 + duration + 0.1);
+
+  // Gentle band-pass filter for warmth — analog hardware always has some roll-off
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = freq * 2.2;
+  filter.Q.value = 0.7;
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.001, t0);
+  g.gain.linearRampToValueAtTime(gainVal, t0 + 0.008);         // fast but not instant attack
+  g.gain.setValueAtTime(gainVal, t0 + duration * 0.1);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+
+  osc.connect(filter);
+  filter.connect(g);
+  routeToReverb(g);
+
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.05);
+}
+
+// ── Noise burst — mechanical escapement "thump" / spring tension
+function playNoiseClick(delayS, freq=180, bpQ=4, dur=0.055, gainVal=0.22) {
+  const ctx = getAudioCtx();
+  const t0 = ctx.currentTime + delayS;
+  const length = Math.floor(ctx.sampleRate * (dur + 0.02));
+
+  const noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer;
+
+  // Band-pass to give the noise a pitched "thwack" character
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = freq;
+  bp.Q.value = bpQ;
+
+  // High-shelf cut — old mechanisms don't have harsh highs
+  const hs = ctx.createBiquadFilter();
+  hs.type = 'highshelf';
+  hs.frequency.value = 3500;
+  hs.gain.value = -14;
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(gainVal, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+  src.connect(bp);
+  bp.connect(hs);
+  hs.connect(g);
+  routeToReverb(g);
+
+  src.start(t0);
+  src.stop(t0 + dur + 0.02);
+}
+
+
+
+// ─── TICK-TOCK ───────────────────────────────────────────────────
+// Real clock escapement: two-phase mechanical impulse
+// "tick" = pallet releases tooth + click of escape wheel
+// "tock" = return stroke + spring settling
+function playTickTock(isEven) {
+  if (!soundEnabled) return;
+  const ctx = getAudioCtx();
+
+  if (isEven) {
+    // TICK — sharper, higher attack (pallet lifts)
+    playNoiseClick(0,     320, 5,   0.018, 0.30);   // sharp click transient
+    playNoiseClick(0.005, 140, 3,   0.045, 0.18);   // body thud
+    playAnalogTone(260,   0.08, 'sine', 0.06, 0.002);  // resonant casing hum
+    playAnalogTone(130,   0.14, 'sine', 0.04, 0.004);  // low body resonance
+  } else {
+    // TOCK — slightly softer, lower pitch (return stroke)
+    playNoiseClick(0,     220, 4.5, 0.022, 0.24);
+    playNoiseClick(0.006, 110, 2.8, 0.05,  0.14);
+    playAnalogTone(200,   0.09, 'sine', 0.05, 0.002);
+    playAnalogTone(100,   0.16, 'sine', 0.035, 0.004);
+  }
+
+  // Every tick also has a tiny high metallic "ting" — escape wheel tooth
+  playAnalogTone(isEven ? 2800 : 2400, 0.03, 'sine', 0.025, 0.001);
+}
+
+// ─── BELL NOTE ───────────────────────────────────────────────────
+// Analog bell: fundamental + inharmonic partials (real bells are NOT harmonic)
+// Big Ben partial ratios (approximate): 1, 2.0, 2.756, 4.07, 5.4
+const BELL_PARTIALS = [
+  { ratio: 1.000, gainMul: 1.00, decayMul: 1.00 },
+  { ratio: 2.000, gainMul: 0.28, decayMul: 0.70 },
+  { ratio: 2.756, gainMul: 0.20, decayMul: 0.55 },
+  { ratio: 4.070, gainMul: 0.10, decayMul: 0.40 },
+  { ratio: 5.400, gainMul: 0.06, decayMul: 0.28 },
+];
+
+function playBellNote(freq, dur, delayS, gain=0.20) {
+  // Hard strike transient — mallet hitting bell
+  playNoiseClick(delayS, freq * 1.5, 3.5, 0.018, gain * 0.7);
+
+  BELL_PARTIALS.forEach(p => {
+    const detune = (Math.random() - 0.5) * 0.8;   // tiny analog imperfection
+    playAnalogTone(freq * p.ratio, dur * p.decayMul, 'sine', gain * p.gainMul * 0.55, delayS, detune);
+  });
+}
+
+// ─── WESTMINSTER SEQUENCE ────────────────────────────────────────
+const WESTMINSTER_NOTES = [
+  [659.25, 523.25, 587.33, 392.00],
+  [392.00, 587.33, 523.25, 659.25],
+  [659.25, 587.33, 392.00, 523.25],
+  [392.00, 659.25, 587.33, 523.25],
+];
+
+function playWestminsterChime(quarters=4, strikeHour=0) {
+  if (!soundEnabled) return;
+  let t = 0;
+  const noteDur = 1.8;
+  const noteGap = 0.72;
+
+  for (let q = 0; q < quarters; q++) {
+    const seq = WESTMINSTER_NOTES[q];
+    seq.forEach((freq, i) => {
+      playBellNote(freq, noteDur, t + i * noteGap, 0.22);
+    });
+    t += seq.length * noteGap + 0.7;
+  }
+
+  if (strikeHour > 0) {
+    for (let h = 0; h < strikeHour; h++) {
+      playBellNote(392.00, 2.5, t + h * 1.8, 0.28);
+    }
+  }
+}
+
+function playZeroChime() {
+  if (!soundEnabled) return;
+  playWestminsterChime(4, 0);
+  setTimeout(() => {
+    playBellNote(523.25, 3.5, 0, 0.32);
+    playBellNote(659.25, 3.5, 0.15, 0.22);
+    playBellNote(783.99, 3.5, 0.30, 0.14);
+  }, 4200);
+}
+
+function playSixHourChime(hour) {
+  playWestminsterChime(4, hour % 12 || 12);
+}
+
+// ─── CLOCK LOGIC ────────────────────────────────────────────────
+let lastSecond = -1;
+let lastSixHourMark = -1;
+
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes();
+  const s = now.getSeconds();
+  const ms = now.getMilliseconds();
+
+  // Smooth second hand
+  const secDeg   = (s + ms / 1000) * 6;
+  const minDeg   = (m + s / 60) * 6;
+  const hourDeg  = ((h % 12) + m / 60) * 30;
+
+  document.getElementById('hourHand').style.transform   = `rotate(${hourDeg}deg)`;
+  document.getElementById('minuteHand').style.transform = `rotate(${minDeg}deg)`;
+  document.getElementById('secondHand').style.transform = `rotate(${secDeg}deg)`;
+
+  // Digital time
+  const hh = String(h).padStart(2,'0');
+  const mm = String(m).padStart(2,'0');
+  const ss = String(s).padStart(2,'0');
+  document.getElementById('digitalTime').textContent = `${hh}:${mm}:${ss}`;
+
+  // Tick-tock on each new second
+  if (s !== lastSecond) {
+    playTickTock(s % 2 === 0);
+    lastSecond = s;
+  }
+
+  // Six-hour chime: 0:00, 6:00, 12:00, 18:00
+  const sixHourMark = Math.floor(h / 6);
+  if (m === 0 && s === 0 && sixHourMark !== lastSixHourMark) {
+    lastSixHourMark = sixHourMark;
+    setTimeout(() => playSixHourChime(h), 100);
+  }
+}
+
+// ─── COUNTDOWN LOGIC ────────────────────────────────────────────
+const SAT_DATE = new Date('2026-08-22T08:00:00');
+let zeroFired = false;
+
+function updateCountdown() {
+  const now = new Date();
+  const diff = SAT_DATE - now;
+
+  if (diff <= 0) {
+    document.getElementById('cdDays').textContent  = '000';
+    document.getElementById('cdHours').textContent = '00';
+    document.getElementById('cdMins').textContent  = '00';
+    document.getElementById('cdSecs').textContent  = '00';
+    if (!zeroFired) {
+      zeroFired = true;
+      playZeroChime();
+      document.querySelectorAll('.cd-box').forEach(b => b.classList.add('chime-flash'));
+    }
+    return;
+  }
+
+  const totalSec = Math.floor(diff / 1000);
+  const days  = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const mins  = Math.floor((totalSec % 3600) / 60);
+  const secs  = totalSec % 60;
+
+  document.getElementById('cdDays').textContent  = String(days).padStart(3,'0');
+  document.getElementById('cdHours').textContent = String(hours).padStart(2,'0');
+  document.getElementById('cdMins').textContent  = String(mins).padStart(2,'0');
+  document.getElementById('cdSecs').textContent  = String(secs).padStart(2,'0');
+}
+
+// ─── SOUND TOGGLE ───────────────────────────────────────────────
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('soundBtn');
+  btn.textContent = soundEnabled ? '🔔 Sound On' : '🔕 Sound Off';
+  btn.classList.toggle('active', soundEnabled);
+
+  if (soundEnabled) {
+    const ctx = getAudioCtx();
+    ctx.resume().then(() => {
+      setTimeout(() => playBellNote(659.25, 1.8, 0, 0.12), 50);
+    });
+  }
+}
+
+// ─── INIT ───────────────────────────────────────────────────────
+// Start loop — smooth with requestAnimationFrame for clock hands
+function loop() {
+  updateClock();
+  updateCountdown();
+  requestAnimationFrame(loop);
+}
+
+// Unlock audio on first interaction — also kick the gear hum
+document.body.addEventListener('click', () => {
+  getAudioCtx().resume();
+}, { once: true });
+
+loop();
+</script>
+</body>
+</html>
